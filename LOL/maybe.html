@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AltCredit // Underwriting Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #050505;
+            --surface: rgba(255, 255, 255, 0.03);
+            --surface-hover: rgba(255, 255, 255, 0.08);
+            --border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --accent: #10b981; 
+            --accent-glow: #34d399;
+            --danger: #f43f5e;
+            --danger-glow: #fb7185;
+            --brand: #8b5cf6;
+            --brand-glow: #a78bfa;
+            --warning: #eab308;
+            --grid-color: rgba(255, 255, 255, 0.03);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Space Grotesk', sans-serif; -webkit-font-smoothing: antialiased; }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px),
+                radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.15), transparent 50%);
+            background-size: 50px 50px, 50px 50px, 100% 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Global UI Components --- */
+        .nav-bar {
+            width: 100%; padding: 1.5rem 3rem; display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border); background: rgba(5, 5, 5, 0.8); backdrop-filter: blur(10px); z-index: 100;
+        }
+        .logo { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.05em; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+        .logo-dot { width: 10px; height: 10px; background: var(--brand); border-radius: 50%; box-shadow: 0 0 10px var(--brand-glow); }
+        .btn-outline { background: transparent; color: var(--text-main); border: 1px solid var(--border); padding: 0.5rem 1.5rem; border-radius: 8px; font-weight: 500; cursor: pointer; transition: all 0.3s; }
+        .btn-outline:hover { border-color: var(--text-main); background: var(--surface); }
+
+        .btn-primary {
+            background: var(--text-main); color: var(--bg-base); border: none; padding: 1rem 2rem; border-radius: 12px;
+            font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(255,255,255,0.1); background: #fff; }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .glass-panel {
+            background: var(--surface); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border); border-radius: 24px; padding: 3rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+
+        /* --- SPA Routing --- */
+        .page { display: none; opacity: 0; transform: translateY(20px); transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .page.active { display: flex; opacity: 1; transform: translateY(0); }
+
+        /* --- Home Page --- */
+        #home-page { flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 2rem; min-height: 80vh; }
+        .hero-title { font-size: 4rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.05em; background: linear-gradient(135deg, #fff, var(--text-dim)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero-subtitle { font-size: 1.2rem; color: var(--text-dim); max-width: 600px; line-height: 1.6; }
+        .pill { background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.2); color: var(--brand-glow); padding: 0.5rem 1rem; border-radius: 99px; font-size: 0.85rem; font-weight: 500; letter-spacing: 0.05em; margin-bottom: 1rem; }
+
+        /* --- Auth Page --- */
+        #auth-page { justify-content: center; align-items: center; min-height: 80vh; }
+        .auth-container { width: 100%; max-width: 450px; display: flex; flex-direction: column; gap: 1.5rem; }
+        .auth-container h2 { font-size: 2rem; margin-bottom: 0.5rem; }
+        .input-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        .input-group label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-dim); font-weight: 500; }
+        .input-group input { background: rgba(0,0,0,0.5); border: 1px solid var(--border); color: var(--text-main); padding: 1rem; border-radius: 12px; font-size: 1rem; outline: none; transition: border-color 0.3s; }
+        .input-group input:focus { border-color: var(--brand); }
+        .auth-footer { font-size: 0.85rem; color: var(--text-dim); text-align: center; margin-top: 1rem; }
+
+        /* --- Dashboard Page --- */
+        #dashboard-page { flex-direction: column; gap: 2rem; padding-top: 2rem; }
+        .dash-header { display: flex; justify-content: space-between; align-items: flex-end; }
+        .dash-header h1 { font-size: 2.5rem; }
+        .dash-header p { color: var(--text-dim); margin-top: 0.5rem; }
+        
+        .dash-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem; }
+        
+        /* Dashboard Controls */
+        .controls-panel { display: flex; flex-direction: column; gap: 1.5rem; }
+        
+        .drop-zone {
+            width: 100%; height: 140px; border: 2px dashed var(--border); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: rgba(0,0,0,0.2); color: var(--text-dim); cursor: pointer; transition: all 0.3s; position: relative;
+        }
+        .drop-zone:hover, .drop-zone.dragover { border-color: var(--brand); background: rgba(139, 92, 246, 0.05); color: var(--text-main); }
+        .drop-zone svg { width: 32px; height: 32px; margin-bottom: 0.5rem; fill: currentColor; }
+        
+        select {
+            width: 100%; background: rgba(0,0,0,0.5); color: var(--text-main); border: 1px solid var(--border);
+            padding: 1rem; border-radius: 12px; font-size: 0.95rem; outline: none; transition: all 0.3s; cursor: pointer; appearance: none;
+        }
+        select:focus { border-color: var(--brand); }
+
+        .receipts-container { height: 200px; overflow-y: auto; background: rgba(0,0,0,0.4); padding: 1rem; border-radius: 12px; border: 1px solid var(--border); font-family: monospace; font-size: 0.8rem; }
+        .receipts-container::-webkit-scrollbar { width: 4px; }
+        .receipts-container::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        .receipt-row { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px dashed rgba(255,255,255,0.05); }
+
+        /* Dashboard Results */
+        .results-panel { display: flex; flex-direction: column; gap: 2rem; }
+        
+        .score-display { display: flex; align-items: center; gap: 2rem; background: rgba(0,0,0,0.3); padding: 2rem; border-radius: 20px; border: 1px solid var(--border); }
+        .score-circle { width: 160px; height: 160px; position: relative; flex-shrink: 0; }
+        .score-circle svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        .circle-bg { fill: none; stroke: rgba(255,255,255,0.05); stroke-width: 8; }
+        .circle-progress { fill: none; stroke: var(--surface-hover); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 439.8; stroke-dashoffset: 439.8; transition: stroke-dashoffset 1.5s cubic-bezier(0.34, 1.56, 0.64, 1), stroke 0.5s; }
+        
+        .score-info { display: flex; flex-direction: column; justify-content: center; }
+        .score-num { font-size: 4rem; font-weight: 700; line-height: 1; }
+        .vibe-label { display: inline-block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; padding: 0.3rem 0.8rem; border-radius: 8px; background: rgba(0,0,0,0.5); margin-top: 0.5rem; border: 1px solid var(--border); font-weight: 600; width: fit-content; }
+
+        .stats-grid { display: flex; flex-direction: column; gap: 1.2rem; }
+        .stat-item { display: flex; flex-direction: column; gap: 0.5rem; }
+        .stat-header { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; }
+        .bar-container { width: 100%; height: 6px; background: rgba(0,0,0,0.5); border-radius: 10px; overflow: hidden; }
+        .bar-fill { height: 100%; background: var(--text-main); width: 0%; border-radius: 10px; transition: width 1s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        .ai-insights { background: rgba(139, 92, 246, 0.05); border: 1px solid rgba(139, 92, 246, 0.2); border-radius: 16px; padding: 1.5rem; }
+        .ai-insights h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--brand-glow); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .ai-list { list-style: none; display: flex; flex-direction: column; gap: 0.8rem; }
+        .ai-list li { font-size: 0.9rem; display: flex; gap: 0.8rem; opacity: 0; transform: translateX(-10px); animation: fadeRight 0.5s forwards; line-height: 1.5; }
+        .ai-list li::before { content: '→'; color: var(--brand); }
+
+        /* Utilities */
+        @keyframes fadeRight { to { opacity: 1; transform: translateX(0); } }
+        .hidden-nav { display: none !important; }
+
+        #toast-container { position: fixed; bottom: 2rem; right: 2rem; display: flex; flex-direction: column; gap: 1rem; z-index: 999; }
+        .toast { background: rgba(15, 23, 42, 0.95); border: 1px solid var(--border); padding: 1rem 1.5rem; border-radius: 12px; font-size: 0.9rem; font-weight: 500; display: flex; align-items: center; gap: 0.8rem; transform: translateX(120%); animation: slideIn 0.4s forwards; }
+        .toast.success { border-left: 4px solid var(--accent); }
+        .toast.error { border-left: 4px solid var(--danger); }
+        .toast.hiding { animation: slideOut 0.4s forwards; }
+        @keyframes slideIn { to { transform: translateX(0); } }
+        @keyframes slideOut { to { transform: translateX(120%); opacity: 0; } }
+
+        @media (max-width: 900px) {
+            .dash-grid { grid-template-columns: 1fr; }
+            .score-display { flex-direction: column; text-align: center; }
+            .score-info { align-items: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <nav class="nav-bar">
+        <div class="logo" onclick="app.navigate('home')"><div class="logo-dot"></div> AltCredit</div>
+        <button id="nav-logout" class="btn-outline hidden-nav" onclick="app.logout()">End Session</button>
+    </nav>
+
+    <main id="home-page" class="page active">
+        <div class="pill">Underwriting Engine v2.0</div>
+        <h1 class="hero-title">Assess Student Risk.<br>Without the CIBIL.</h1>
+        <p class="hero-subtitle">Upload transaction JSONs to generate instant, AI-driven risk profiles and alternative credit scores for thin-file applicants.</p>
+        <button class="btn-primary" onclick="app.navigate('auth')">Launch Portal</button>
+    </main>
+
+    <main id="auth-page" class="page">
+        <div class="glass-panel auth-container">
+            <h2>Officer Login</h2>
+            <p style="color: var(--text-dim); margin-bottom: 1rem;">Authenticate to access the underwriting dashboard.</p>
+            
+            <div class="input-group">
+                <label>Officer ID</label>
+                <input type="text" id="auth-id" placeholder="e.g. UW-0992" value="UW-Admin">
+            </div>
+            <div class="input-group">
+                <label>Access Pin</label>
+                <input type="password" id="auth-pin" placeholder="••••••••" value="password">
+            </div>
+            
+            <button class="btn-primary" id="btn-login" style="margin-top: 1rem;" onclick="app.login()">Authenticate</button>
+            <div class="auth-footer">Restricted access. All actions are logged.</div>
+        </div>
+    </main>
+
+    <main id="dashboard-page" class="page">
+        <div class="dash-header">
+            <div>
+                <h1>Risk Engine</h1>
+                <p>Evaluate student cashflow and default probability.</p>
+            </div>
+        </div>
+
+        <div class="dash-grid">
+            <div class="glass-panel controls-panel">
+                <div class="input-group">
+                    <label>Applicant Data Source</label>
+                    <div class="drop-zone" id="drop-zone">
+                        <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.36 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+                        <span style="font-weight: 500;">Drop JSON File Here</span>
+                        <span style="font-size: 0.75rem; opacity: 0.6; margin-top: 0.25rem;">Student Transaction History</span>
+                        <input type="file" id="file-upload" hidden accept=".json">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Or Select Mock Applicant</label>
+                    <select id="mock-user">
+                        <option value="custom">-- Awaiting Upload --</option>
+                        <option value="freelancer" selected>Student A: "The Hustler" (Freelance + Stipend)</option>
+                        <option value="risky">Student B: "The Risk" (Crypto, Late Fees)</option>
+                        <option value="safe">Student C: "Trust Fund" (Consistent Allowance)</option>
+                    </select>
+                </div>
+
+                <button class="btn-primary" id="btn-analyze" onclick="app.runAnalysis()">Run Verification Check</button>
+
+                <div class="input-group" style="margin-top: 0.5rem; flex: 1;">
+                    <label>Raw Transaction Ledger</label>
+                    <div class="receipts-container" id="receipts-ledger">
+                        <div style="color: var(--text-dim); text-align: center; margin-top: 40px;">// No data loaded</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="results-panel">
+                <div class="score-display">
+                    <div class="score-circle">
+                        <svg viewBox="0 0 160 160">
+                            <circle class="circle-bg" cx="80" cy="80" r="70"></circle>
+                            <circle class="circle-progress" id="circle-progress" cx="80" cy="80" r="70"></circle>
+                        </svg>
+                    </div>
+                    <div class="score-info">
+                        <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-dim);">AltScore</div>
+                        <div class="score-num" id="score-num">---</div>
+                        <div class="vibe-label" id="vibe-label">Awaiting Data</div>
+                    </div>
+                </div>
+
+                <div class="glass-panel" style="padding: 2rem;">
+                    <h3 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1.5rem; color: var(--text-dim);">Risk Vectors</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-header"><span>Cashflow Stability</span><span id="val-income">0%</span></div>
+                            <div class="bar-container"><div class="bar-fill" id="bar-income"></div></div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-header"><span>Discretionary Spending</span><span id="val-expense">0%</span></div>
+                            <div class="bar-container"><div class="bar-fill" id="bar-expense"></div></div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-header"><span>Obligation History</span><span id="val-bills">0%</span></div>
+                            <div class="bar-container"><div class="bar-fill" id="bar-bills"></div></div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-header"><span>Anomaly / Sus Meter</span><span id="val-risk">0%</span></div>
+                            <div class="bar-container"><div class="bar-fill" id="bar-risk"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ai-insights">
+                    <h3>⚡ AI Underwriting Summary</h3>
+                    <ul class="ai-list" id="ai-list">
+                        <li style="color: var(--text-dim);">Run analysis to view underwriter insights...</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const app = {
+            currentCustomData: null,
+            weights: { income: 180, expense: 150, bills: 120, risk: 150 },
+            
+            mockData: {
+                freelancer: [
+                    { date: "02-01", amt: 12000, type: "IN", desc: "COLLEGE STIPEND" },
+                    { date: "02-05", amt: 8000, type: "IN", desc: "UPWORK ESCROW" },
+                    { date: "02-10", amt: -4000, type: "OUT", desc: "HOSTEL MESS FEE" },
+                    { date: "02-15", amt: -2500, type: "OUT", desc: "UDEMY COURSES" },
+                    { date: "02-20", amt: -3000, type: "OUT", desc: "SWIGGY/ZOMATO" }
+                ],
+                risky: [
+                    { date: "02-01", amt: 15000, type: "IN", desc: "ALLOWANCE TRANSFER" },
+                    { date: "02-03", amt: -1500, type: "OUT", desc: "CREDIT CARD LATE FEE" },
+                    { date: "02-08", amt: -8000, type: "OUT", desc: "BINANCE P2P CRYPTO" },
+                    { date: "02-12", amt: 5000, type: "IN", desc: "FRIEND UPI TRANSFER" },
+                    { date: "02-18", amt: -9000, type: "OUT", desc: "SNEAKER STORE LA" }
+                ],
+                safe: [
+                    { date: "02-01", amt: 25000, type: "IN", desc: "PARENTAL ALLOWANCE" },
+                    { date: "02-05", amt: -8000, type: "OUT", desc: "RENT PMT" },
+                    { date: "02-06", amt: -2000, type: "OUT", desc: "MUTUAL FUND SIP" },
+                    { date: "02-15", amt: -1500, type: "OUT", desc: "WIFI & UTILITIES" },
+                    { date: "02-25", amt: -4000, type: "OUT", desc: "GROCERIES" }
+                ]
+            },
+
+            toast(msg, type = 'success') {
+                const container = document.getElementById('toast-container');
+                const t = document.createElement('div');
+                t.className = `toast ${type}`;
+                t.innerHTML = type === 'success' ? '✓ ' + msg : '⚠ ' + msg;
+                container.appendChild(t);
+                setTimeout(() => { t.classList.add('hiding'); setTimeout(() => t.remove(), 400); }, 3000);
+            },
+
+            navigate(pageId) {
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.getElementById(`${pageId}-page`).classList.add('active');
+                if(pageId === 'dashboard') document.getElementById('nav-logout').classList.remove('hidden-nav');
+                else document.getElementById('nav-logout').classList.add('hidden-nav');
+            },
+
+            login() {
+                const btn = document.getElementById('btn-login');
+                btn.innerText = 'Verifying Credentials...';
+                btn.disabled = true;
+                setTimeout(() => {
+                    btn.innerText = 'Authenticate';
+                    btn.disabled = false;
+                    this.toast('Session authenticated successfully.');
+                    this.navigate('dashboard');
+                }, 800);
+            },
+
+            logout() {
+                this.toast('Session terminated.');
+                this.navigate('home');
+            },
+
+            initDragDrop() {
+                const dropZone = document.getElementById('drop-zone');
+                const fileInput = document.getElementById('file-upload');
+                const mockSelect = document.getElementById('mock-user');
+
+                dropZone.onclick = () => fileInput.click();
+                dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add('dragover'); };
+                dropZone.ondragleave = () => dropZone.classList.remove('dragover');
+                dropZone.ondrop = (e) => {
+                    e.preventDefault(); dropZone.classList.remove('dragover');
+                    if(e.dataTransfer.files.length) this.handleFile(e.dataTransfer.files[0], mockSelect, dropZone);
+                };
+                fileInput.onchange = (e) => { if(e.target.files.length) this.handleFile(e.target.files[0], mockSelect, dropZone); };
+            },
+
+            handleFile(file, mockSelect, dropZone) {
+                if(!file.name.endsWith('.json')) return this.toast('Only JSON ledger files permitted.', 'error');
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const parsed = JSON.parse(e.target.result);
+                        if(!Array.isArray(parsed)) throw new Error("Format error");
+                        this.currentCustomData = parsed;
+                        mockSelect.value = 'custom';
+                        mockSelect.options[0].text = `[UPLOADED] ${file.name}`;
+                        dropZone.querySelector('span').innerText = file.name;
+                        this.toast('Data ledger loaded securely.');
+                    } catch (err) { this.toast('Corrupt or invalid JSON structure.', 'error'); }
+                };
+                reader.readAsText(file);
+            },
+
+            calculateScore(txns) {
+                let totalIn = 0, totalOut = 0, riskFlags = 0, lateFees = 0;
+                txns.forEach(tx => {
+                    const desc = (tx.desc || '').toLowerCase();
+                    const amt = parseFloat(tx.amt || 0);
+                    if (tx.type === 'IN') totalIn += amt;
+                    else {
+                        totalOut += Math.abs(amt);
+                        if (desc.includes('late') || desc.includes('bounce') || desc.includes('penalty')) lateFees++;
+                        if (desc.includes('crypto') || desc.includes('loan') || desc.includes('bet') || desc.includes('casino')) riskFlags++;
+                    }
+                });
+
+                const incomeScore = txns.filter(t => t.type==='IN').length >= 2 ? 0.9 : 0.5; 
+                const expRatio = totalOut / (totalIn || 1);
+                const expenseScore = expRatio < 0.7 ? 1 : Math.max(0, 1 - (expRatio - 0.7));
+                const billScore = lateFees === 0 ? 1 : Math.max(0, 1 - (lateFees * 0.4));
+                const riskScore = riskFlags === 0 ? 1 : Math.max(0, 1 - (riskFlags * 0.35));
+
+                const finalScore = Math.round(300 + (incomeScore * this.weights.income) + (expenseScore * this.weights.expense) + (billScore * this.weights.bills) + (riskScore * this.weights.risk));
+                return { score: Math.min(900, Math.max(300, finalScore)), factors: { income: incomeScore, expense: expenseScore, bills: billScore, risk: riskScore } };
+            },
+
+            generateInsights(factors) {
+                let i = [];
+                if (factors.income > 0.8) i.push("Stable cashflow detected. High probability of loan repayment.");
+                else i.push("Income pattern is erratic (gig/freelance). Lower cashflow certainty.");
+                
+                if (factors.expense > 0.8) i.push("Spending discipline is optimal. Good buffer maintained.");
+                else i.push("High discretionary spending relative to inflows. Check burn rate.");
+                
+                if (factors.bills < 1) i.push("Past obligation failures (late fees) detected. Default risk elevated.");
+                
+                if (factors.risk < 1) i.push("High-risk merchant categories (Crypto/Betting) flagged. Manual review required.");
+                else if(factors.bills === 1) i.push("Clean ledger profile. No red flags or anomalies detected.");
+                return i;
+            },
+
+            runAnalysis() {
+                const userKey = document.getElementById('mock-user').value;
+                const txns = userKey === 'custom' ? this.currentCustomData : this.mockData[userKey];
+                
+                if(!txns) return this.toast("No valid applicant data selected.", "error");
+
+                const btn = document.getElementById('btn-analyze');
+                btn.innerText = 'Processing Variables...';
+                btn.disabled = true;
+
+                setTimeout(() => {
+                    btn.innerText = 'Run Verification Check';
+                    btn.disabled = false;
+                    
+                    document.getElementById('receipts-ledger').innerHTML = txns.map(t => 
+                        `<div class="receipt-row">
+                            <span><span style="color:var(--text-dim)">[${t.date}]</span> ${t.desc}</span>
+                            <span style="color:${t.type==='IN'?'var(--accent)':'var(--text-main)'}; font-family:monospace;">${t.type==='IN'?'+':'-'}₹${Math.abs(t.amt)}</span>
+                        </div>`
+                    ).join('');
+
+                    this.updateDashboard(this.calculateScore(txns));
+                }, 600);
+            },
+
+            updateDashboard(result) {
+                const circle = document.getElementById('circle-progress');
+                const scoreNum = document.getElementById('score-num');
+                const circumference = 439.8; 
+                const pct = (result.score - 300) / 600;
+                circle.style.strokeDashoffset = circumference - (pct * circumference);
+
+                let color = 'var(--accent)', labelText = 'Approved / Low Risk';
+                if(result.score < 550) { color = 'var(--danger)'; labelText = 'Denied / High Risk'; }
+                else if(result.score < 720) { color = 'var(--warning)'; labelText = 'Review Needed / Mid'; }
+
+                circle.style.stroke = color;
+                
+                const label = document.getElementById('vibe-label');
+                label.textContent = labelText;
+                label.style.color = color;
+                label.style.borderColor = color;
+
+                // Animate Number
+                let curr = parseInt(scoreNum.textContent) || 300;
+                if(curr > result.score) curr = 300;
+                const interval = setInterval(() => {
+                    curr += 15;
+                    if(curr >= result.score) { curr = result.score; clearInterval(interval); }
+                    scoreNum.textContent = curr;
+                }, 15);
+
+                // Update Bars
+                ['income', 'expense', 'bills', 'risk'].forEach(k => {
+                    const val = result.factors[k], p = Math.round(val * 100);
+                    const bar = document.getElementById(`bar-${k}`);
+                    bar.style.width = `${p}%`;
+                    bar.style.background = (k==='risk' && val<1) || (k==='bills' && val<1) ? 'var(--danger)' : color;
+                    document.getElementById(`val-${k}`).textContent = `${p}%`;
+                });
+
+                // Update Insights
+                const list = document.getElementById('ai-list');
+                list.innerHTML = '';
+                this.generateInsights(result.factors).forEach((ins, i) => {
+                    const li = document.createElement('li');
+                    li.textContent = ins;
+                    li.style.animationDelay = `${i * 0.1}s`;
+                    list.appendChild(li);
+                });
+            }
+        };
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            app.initDragDrop();
+        });
+    </script>
+</body>
+</html>
