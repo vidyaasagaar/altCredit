@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AltCredit - AI-Powered Alternative Scoring</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">⚡ AltCredit</div>
+        <div class="nav-links">
+            <span>Demo Mode</span>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="panel input-panel">
+            <h2>Data Ingestion</h2>
+            <p class="subtitle">Upload transaction data to generate an alternative score.</p>
+            
+            <div class="consent-box">
+                <input type="checkbox" id="consent" checked>
+                <label for="consent">I confirm explicit user consent is granted to analyze this financial data. <br><small><i>Disclaimer: Decision-support tool only, not a CIBIL replacement. No real bank integrations used in demo.</i></small></label>
+            </div>
+
+            <div class="mock-selector">
+                <label for="mock-data">Select Demo Dataset:</label>
+                <select id="mock-data">
+                    <option value="disciplined">User A: Disciplined Earner</option>
+                    <option value="risky">User B: High-Risk Profile</option>
+                </select>
+            </div>
+
+            <button id="analyze-btn" class="primary-btn">Analyze Transactions</button>
+
+            <div class="raw-data-preview">
+                <h3>Transaction Preview (Last 3)</h3>
+                <ul id="tx-list">
+                    </ul>
+            </div>
+        </section>
+
+        <section class="panel dashboard-panel">
+            <h2>Scoring Dashboard</h2>
+            
+            <div class="score-container">
+                <div class="gauge">
+                    <svg viewBox="0 0 100 50" class="gauge-svg">
+                        <path class="gauge-bg" d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke-width="10"/>
+                        <path class="gauge-fill" id="gauge-fill" d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke-width="10" stroke-dasharray="125.6" stroke-dashoffset="125.6"/>
+                    </svg>
+                    <div class="score-display">
+                        <span id="numeric-score">---</span>
+                        <span id="score-label" class="badge">Awaiting Data</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric">
+                    <span class="metric-title">Income</span>
+                    <div class="bar-bg"><div class="bar-fill" id="bar-income"></div></div>
+                </div>
+                <div class="metric">
+                    <span class="metric-title">Expenses</span>
+                    <div class="bar-bg"><div class="bar-fill" id="bar-expense"></div></div>
+                </div>
+                <div class="metric">
+                    <span class="metric-title">Bills</span>
+                    <div class="bar-bg"><div class="bar-fill" id="bar-bills"></div></div>
+                </div>
+                <div class="metric">
+                    <span class="metric-title">Savings</span>
+                    <div class="bar-bg"><div class="bar-fill" id="bar-savings"></div></div>
+                </div>
+                <div class="metric">
+                    <span class="metric-title">Risk Flags</span>
+                    <div class="bar-bg"><div class="bar-fill" id="bar-risk"></div></div>
+                </div>
+            </div>
+
+            <div class="ai-insights">
+                <h3>🧠 AI Explainability & Insights</h3>
+                <ul id="insights-list">
+                    <li>Run analysis to generate explainable AI insights.</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>
